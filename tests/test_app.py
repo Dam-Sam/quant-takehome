@@ -247,10 +247,18 @@ def test_risk_profile_questionnaire_adds_portfolio():
 
 
 def test_methodology_tab_hidden_until_toggled():
+    def calc_table_shown(at):
+        text = " ".join(m.value for m in at.markdown)
+        return "Month-by-month calculation" in text and "How each metric is calculated" in text
+
     at = run(page="methodology")  # hidden by default: the URL falls back to the default page
     assert at.title[0].value == "Performance"
     assert not at.toggle(key="show_methodology").value
+    assert not calc_table_shown(at)
     at.toggle(key="show_methodology").set_value(True).run()
+    assert calc_table_shown(at)
+    at.selectbox(key="worked_sel").set_value("Benchmark_Index1").run()  # the benchmark has no relative metrics
+    assert not at.exception, at.exception
     goto(at, "methodology")
     assert at.title[0].value == "Methodology"
     assert len(at.tabs) == 4
@@ -267,3 +275,15 @@ def test_short_period_hides_annualized_return():
     ann = by_label(at.metric, "Annualized return")
     assert ann.value == "—" and not ann.proto.delta  # no arrow without a number
     assert by_label(at.metric, "Total return").value != "—"
+
+
+def test_starting_point_labels_are_short():
+    from dashboard.scenarios import CUSTOM, PRESETS
+    from dashboard.tabs.portfolios import preset_label
+
+    labels = [preset_label(p) for p in PRESETS]
+    assert labels[0] == "Balanced · 40/20/40"  # Equity / Fixed Income / Alternatives %
+    assert all(len(lbl) <= 24 for lbl in labels)  # fits a ~250px portfolio card
+    assert preset_label(CUSTOM) == CUSTOM
+    at = run(page="portfolios")
+    assert at.selectbox(key="w_s1_preset").options[0] == "Balanced · 40/20/40"

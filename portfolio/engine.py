@@ -1,12 +1,10 @@
 """Portfolio construction and return simulation.
 
-Two-level allocation:
-  1. The advisor sets weights for each main asset category (Equity, Fixed Income, Alternatives).
-  2. Each category's weight is spread across its funds, either equally (default) or with
-     custom relative weights.
+The dashboard's builder sets each fund's target weight directly (model presets split each
+category's weight evenly across its funds; see portfolio/builder.py). `resolve_fund_weights`
+offers the same category -> fund split as a standalone helper.
 
-The resulting fund-level target weights are then simulated month by month with drift
-between rebalancing dates.
+Fund-level target weights are simulated month by month with drift between rebalancing dates.
 """
 
 from __future__ import annotations

@@ -23,8 +23,7 @@ python -m pytest -q
 ## What the dashboard does
 
 **Portfolio builder (Portfolios tab).** One table holds every portfolio: one row per fund (grouped by Equity /
-Fixed Income / Alternatives) and one column per portfolio, so scenarios sit side by side like a model-portfolio
-spreadsheet. Each cell is that fund's % of the whole portfolio. The layout still works if the fund list grows.
+Fixed Income / Alternatives) and one column per portfolio.
 - Each portfolio has a card above the table: **name**, **starting point** (Balanced, Growth, Conservative, 60/40,
   All Equity, each split evenly across a category's funds), and three buttons: **even split** (keep each category's
   total, spread it evenly across its funds), **duplicate** and **remove**. The first portfolio starts as Balanced. The
@@ -33,30 +32,17 @@ spreadsheet. Each cell is that fund's % of the whole portfolio. The layout still
   show each portfolio's Equity / Fixed Income / Alternatives mix and whether it adds up to 100%. A portfolio that
   doesn't add up to exactly 100% is **left out of all results and charts** until it does; a warning says how far off
   it is, and the results pages list it as not shown.
-- **✨ AI portfolio builder** (expander under the portfolio cards). The advisor enters the client's age, occupation,
-  income, investable assets, risk profile, time horizon, liquidity needs, investment knowledge, which asset types
-  to use, goals and any restrictions. Claude (`claude-sonnet-5-5`, structured output) drafts a portfolio from the
-  11 funds, using each fund's historical return, volatility and drawdown, and gives a reason for each holding plus
-  points to discuss. The weights are checked against the fund list and rounded to whole percentages that add up to
-  exactly 100. **Add to portfolios** puts it in the table as a new column to analyse and edit like any other.
-  The client's name is used only to name the portfolio and is never sent to the API. To turn the builder on, set
+- **✨ AI portfolio builder** (expander under the portfolio cards). The advisor enters the client's details, goals and any restrictions. Claude (`claude-sonnet-5-5`) drafts a portfolio from the
+  11 funds, and gives a reason for each holding plus points to discuss. The weights are checked against the fund list. To turn the builder on, set
   `ANTHROPIC_API_KEY` in the environment or in `.streamlit/secrets.toml` (Streamlit Cloud: *App settings → Secrets*).
   Prompt and clean-up logic: `portfolio/advisor.py`.
 - Each portfolio keeps its own colour for as long as it exists. The first one is the baseline for every comparison.
 - The sidebar shows a short summary of each portfolio's mix on every page, with a link back to the builder.
 
-**PDF report (sidebar → Export PDF report).** Opens a dialog to build a client-ready PDF (US Letter, landscape) from
-the current portfolios, period and settings. The report always includes the portfolio allocations (category mix chart
-and fund weights) and the growth chart with key statistics vs the benchmark. The advisor can also tick any of the
-following: the full metrics table, calendar-year returns, drawdowns & recovery, rolling 12-month return and volatility,
-risk vs capital by category, the fund correlation heatmap, and weight drift. A section that doesn't apply, e.g. drift
-with monthly rebalancing, is greyed out with the reason. Optional *Prepared for* and *advisor notes* fields appear on
-the first page. The PDF is built only when **Download PDF** is clicked. Charts are redrawn with matplotlib in the
-dashboard's colours, so no browser or Chrome is needed on the server. Code: `dashboard/report.py` (layout and
-sections) and `dashboard/export.py` (dialog).
+**PDF report (sidebar → Export PDF report).** Opens a dialog to build a client-ready PDF from the current portfolios, period and settings. The report always includes the portfolio allocation and the growth chart with key statistics vs the benchmark.
 
 **Sidebar settings:** benchmark (Index1 or Index2), rebalancing frequency (monthly / quarterly /
-annual / buy & hold), risk-free rate, illustrative investment amount, a **Show Methodology tab** toggle (off by default), and analysis period (1Y / 3Y / 5Y / Max / custom
+annual / buy & hold), risk-free rate, illustrative investment amount, a **Show methodology** toggle (off by default; shows the Methodology tab, the month-by-month calculation table and the worked metric calculations), and analysis period (1Y / 3Y / 5Y / Max / custom
 month range).
 
 **Pages.** These are tabs in the top bar, and each one swaps the whole page. Each has its own URL, e.g. `/risk`. Portfolios and
@@ -64,19 +50,19 @@ settings are shared by every page.
 
 | Page | Answers |
 |---|---|
-| 📈 Performance | Growth of $X chart, KPI cards vs benchmark, full metrics table with a Δ column for each scenario vs the first, calendar-year returns, CSV export |
-| 📉 Drawdowns & recovery | "What's the worst period and how long did it take to recover?" Underwater chart with the worst episode shaded, plus a table of every decline with months down / months to recover |
-| 🛡️ Risk | Rolling 12/24/36-month return and volatility, **risk contribution vs capital by category**, fund correlation heatmap, smoothed-data caveat |
-| 🧩 Allocation & funds | Category weights per scenario, fund weights alongside each fund's stand-alone stats, weight drift between rebalances |
-| 🪪 Risk profile | Ten-question questionnaire (ability vs willingness to take risk) → one of five profiles, its suggested allocation, how it did vs the loss the client said they could accept, all five profiles compared, and **Add as portfolio** |
-| 📘 Methodology | Hidden until **Show Methodology tab** is switched on in the sidebar. Four tabs: **Assumptions**, **Calculations** (every formula), **Tests** (what each test covers) and **Asset types** (plain-language definitions with examples), rendered from [`docs/methodology/`](docs/methodology/) |
+| Performance | Growth of $X chart, KPI cards vs benchmark, full metrics table with a Δ column for each scenario vs the first, calendar-year returns, CSV export; with **Show methodology** on, a month-by-month calculation table and each metric's formula with the actual numbers plugged in |
+| Drawdowns & recovery | "What's the worst period and how long did it take to recover?" Underwater chart with the worst episode shaded, plus a table of every decline with months down / months to recover |
+| Risk | Rolling 12/24/36-month return and volatility, **risk contribution vs capital by category**, fund correlation heatmap, smoothed-data caveat |
+| Allocation & funds | Category weights per scenario, fund weights alongside each fund's stand-alone stats, weight drift between rebalances |
+| Risk profile | Ten-question questionnaire (ability vs willingness to take risk) → one of five profiles, its suggested allocation, how it did vs the loss the client said they could accept, all five profiles compared, and **Add as portfolio** |
+| Methodology | Hidden until **Show methodology** is switched on in the sidebar. Four tabs: **Assumptions**, **Calculations** (every formula), **Tests** (what each test covers) and **Asset types** (plain-language definitions with examples), rendered from [`docs/methodology/`](docs/methodology/) |
 
 Example meeting flow, mapped to the assignment:
 1. *"40% Equities, 40% Alternatives, 20% Fixed Income: how has it done?"* The first scenario defaults to exactly this; pick the period.
 2. *"Compared to a benchmark?"* KPI deltas and the dashed benchmark line.
 3. *"What if we shifted more into Equities?"* Click **Duplicate** on it and raise Equity in the copy.
 4. *"Worst period and recovery?"* Drawdowns & recovery page.
-5. *"More Fixed Income — what do I give up?"* Click **+ Add scenario**, which starts as Conservative. The KPI cards and the
+5. *"More Fixed Income — what do I give up?"* Click **+ Add portfolio** and pick Conservative as its starting point. The KPI cards and the
    metrics table's Δ column show the return given up against the change in volatility and drawdown.
 
 ## Key assumptions (details in [docs/methodology/ASSUMPTIONS.md](docs/methodology/ASSUMPTIONS.md))
@@ -104,6 +90,7 @@ dashboard/tabs/         One module per tab: portfolios, performance, drawdowns, 
 portfolio/data.py       CSV loading, cleaning and validation
 portfolio/engine.py     Allocation → fund weights, rebalancing simulation, risk contributions
 portfolio/metrics.py    Performance, drawdown and rolling metrics
+portfolio/explain.py    Worked calculations: each metric's formula with the numbers plugged in
 portfolio/risk_profile.py  Risk questionnaire: answers → profile → model allocation
 portfolio/advisor.py    AI portfolio builder: client profile → Claude → cleaned fund weights
 tests/                  pytest: calculation unit tests + Streamlit AppTest UI tests
@@ -111,13 +98,6 @@ docs/methodology/       Assumptions, calculations, tests and asset types (shown 
 data/                   Provided CSVs
 ```
 
-## Branding
-The UI uses a Scotiabank-style theme (`.streamlit/config.toml`): Scotia red `#EC111A` accents on white, charcoal text,
-and light-grey panels. Scenarios are drawn in Scotia red, blue, yellow, violet and green, with the benchmark in dashed aqua.
-This sequence was checked for colour-blind separation. The Scotia Wealth Management wordmark `assets/long_logo_wealth.svg` shows while the sidebar is open. The compact mark
-`assets/logo.svg` shows when the sidebar is collapsed and is also the browser-tab icon. Either can be replaced (`.png` also works).
-
 ## Tech stack
 Python · Streamlit (UI and state) · pandas / NumPy (calculations) · Plotly (interactive charts) · pytest.
 The calculations are pure functions kept apart from the UI, so they can be tested and reused on their own.
-Portfolio returns were cross-checked against an independent vectorized calculation and match to within 1e-16.

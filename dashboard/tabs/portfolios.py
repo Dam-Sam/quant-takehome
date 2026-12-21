@@ -25,6 +25,14 @@ from dashboard.scenarios import (
 from portfolio.builder import category_totals, even_within_categories, total_status
 
 
+def preset_label(preset: str) -> str:
+    """Short dropdown label that fits a portfolio card, e.g. "Conservative · 20/60/20" (Equity/FI/Alts %)."""
+    if preset not in PRESETS:
+        return preset
+    mix = PRESETS[preset]
+    return f"{preset.split(' — ')[0]} · {'/'.join(str(mix.get(c, 0)) for c in U.categories)}"
+
+
 def render(ctx: Context) -> None:
     ss = st.session_state
     ids = ss["scenario_ids"]
@@ -47,10 +55,10 @@ def render(ctx: Context) -> None:
             ss[f"w_{sid}_name"] = ss[f"{sid}_name"]
             ss[f"w_{sid}_preset"] = ss[f"{sid}_preset"]
             st.text_input("Name", key=f"w_{sid}_name", on_change=sync_name, args=(sid,))
-            st.selectbox("Starting point", [*PRESETS, CUSTOM], key=f"w_{sid}_preset",
+            st.selectbox("Starting point", [*PRESETS, CUSTOM], key=f"w_{sid}_preset", format_func=preset_label,
                          on_change=apply_preset, args=(sid,),
-                         help="A model allocation, split evenly across each category's funds. Editing a cell "
-                              "switches this to Custom.")
+                         help="A model allocation, split evenly across each category's funds. The numbers are "
+                              "Equity / Fixed Income / Alternatives %. Editing a cell switches this to Custom.")
             b = st.container(horizontal=True, gap="small")
             b.button(":material/balance:", key=f"{sid}_even", on_click=even_split, args=(sid,), width="stretch",
                         disabled=ss[f"{sid}_w"] == even_within_categories(ss[f"{sid}_w"], FUNDS_BY_CAT),

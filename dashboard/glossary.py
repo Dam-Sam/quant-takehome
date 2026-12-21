@@ -64,6 +64,8 @@ for _k in ANNUALIZED_RETURN_METRICS:
 # Performance tab
 DELTA_COLUMNS = ("Each Δ column shows that portfolio's figure minus the first portfolio's, so you can see at a "
                  "glance where it does better or worse.")
+WORKED_CALCULATIONS = ("Every metric in the table above, with its formula and the actual numbers from the selected "
+                       "period plugged in, so each result can be checked by hand. Pick a portfolio or the benchmark.")
 CALCULATION_TABLE = ("A month-by-month walk-through of how the portfolio's value is worked out: how much sits in "
                      "each fund, what each fund earned or lost, and how the mix shifts as some funds grow faster "
                      "than others.")

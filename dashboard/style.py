@@ -81,6 +81,12 @@ PAGE_CSS = """
     table.metrics th:first-child, table.metrics td:first-child { text-align: left; }
     table.metrics thead th { font-weight: 600; color: #555; border-bottom: 2px solid #D0D0D0; }
     table.metrics tbody tr:hover { background: #FAFAFA; }
+    /* Worked calculations: formulas and numbers wrap; only the result column stays right-aligned. */
+    table.metrics.worked td, table.metrics.worked th { white-space: normal; text-align: left; vertical-align: top; }
+    table.metrics.worked td:last-child, table.metrics.worked th:last-child { text-align: right; white-space: nowrap; }
+    table.metrics.worked td:nth-child(2), table.metrics.worked td:nth-child(3) {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+    @media (max-width: 900px) { table.metrics.worked { min-width: 760px; } }
     </style>
     """
 

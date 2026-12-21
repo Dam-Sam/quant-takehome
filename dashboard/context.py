@@ -34,6 +34,8 @@ class Context:
     keys: dict[str, str]                # display name -> colour key (sid or "BM")
     metrics: dict[str, dict[str, float]]
     episodes: dict[str, pd.DataFrame]   # display name -> drawdown episodes, deepest first
+    # Display
+    show_methodology: bool = False      # sidebar toggle: Methodology tab and the month-by-month calculation table
 
     @property
     def n_months(self) -> int:

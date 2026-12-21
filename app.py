@@ -69,9 +69,11 @@ with st.sidebar:
         rf_label = "Benchmark_Index2"
 
     initial = st.number_input("Illustrative investment ($)", 1_000, 1_000_000_000, 1_000_000, step=100_000)
-    show_methodology = st.toggle("Show Methodology tab", key="show_methodology",
-                                 help="Adds a tab with the assumptions, formulas, tests and asset-type definitions. "
-                                      "Hidden by default to keep the client view uncluttered.")
+    show_methodology = st.toggle("Show methodology", key="show_methodology",
+                                 help="Adds the Methodology tab (assumptions, formulas, tests and asset-type "
+                                      "definitions) and, on the Performance page, the month-by-month calculation "
+                                      "table and each metric's formula with the numbers plugged in. Hidden by "
+                                      "default to keep the client view uncluttered.")
 
     if U.warnings:
         with st.expander("⚠️ Data quality notes", expanded=True):
@@ -133,6 +135,7 @@ ctx = Context(
     series=series, sims=sims, keys=keys,
     metrics={name: compute_metrics(r, rf, None if name == bm_name else bm) for name, r in series.items()},
     episodes={name: drawdown_episodes(r) for name, r in series.items()},
+    show_methodology=show_methodology,
 )
 
 # --------------------------------------------------------------------------------------

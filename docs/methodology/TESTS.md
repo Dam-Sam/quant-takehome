@@ -1,6 +1,6 @@
 ## Tests
 
-The project has **76 automated tests** (59 test functions, four of them run with several inputs) in six files.
+The project has **83 automated tests** (64 test functions, five of them run with several inputs) in seven files.
 Run them with:
 
 ```bash
@@ -15,7 +15,8 @@ pytest
 | `tests/test_risk_profile.py` | 22 | Unit, pure functions | Risk questionnaire scoring and the model allocation it suggests |
 | `tests/test_advisor.py` | 10 | Unit, with a fake Claude client (no network calls) | The AI portfolio builder's prompt, weight clean-up and error handling |
 | `tests/test_report.py` | 5 | Unit, building real PDFs and reading their text back | The PDF report's required and optional sections and edge cases |
-| `tests/test_app.py` | 16 | End to end, using Streamlit's `AppTest` to run the real app headlessly, click buttons and switch pages | The app runs without errors and behaves correctly as the user edits portfolios and settings |
+| `tests/test_explain.py` | 6 | Unit, on the real data and a hand-checkable series | The worked calculations shown with *Show methodology* match the metrics exactly |
+| `tests/test_app.py` | 17 | End to end, using Streamlit's `AppTest` to run the real app headlessly, click buttons and switch pages | The app runs without errors and behaves correctly as the user edits portfolios and settings |
 
 ### Calculation engine — `tests/test_engine.py`
 Most of these tests use tiny inputs whose answers can be worked out by hand, so they check the formula itself, not
@@ -67,8 +68,9 @@ Every test also fails if the app raises an exception on any run.
 | `test_export_dialog_lists_optional_sections` | Opens the *Export PDF report* dialog | Every optional section is offered; drift is greyed out and unticked under monthly rebalancing; calendar-year returns are available and ticked. |
 | `test_export_disabled_without_complete_portfolio` | Takes the only portfolio off 100% | The export button is disabled when there is nothing to report on. |
 | `test_risk_profile_questionnaire_adds_portfolio` | Answers all ten questions on the Risk profile page, switches pages, adds the result, clears | No result until every question is answered; middle answers give Balanced; answers survive a page switch; *Add as portfolio* adds a 100% portfolio that matches the Balanced preset, and only once; *Clear answers* resets every question. |
-| `test_methodology_tab_hidden_until_toggled` | Opens `/methodology`, then switches on the sidebar toggle | The Methodology tab is hidden by default (its URL falls back to Performance) and appears, with its four sub-tabs, once *Show Methodology tab* is on. |
+| `test_methodology_tab_hidden_until_toggled` | Opens `/methodology`, then switches on the sidebar toggle and picks the benchmark in the worked calculations | The Methodology tab, the month-by-month calculation table and the worked metric calculations are hidden by default (the URL falls back to Performance); all appear once *Show methodology* is on, the tab with its four sub-tabs; the worked calculations also work for the benchmark, which has no relative metrics. |
 | `test_short_period_hides_annualized_return` | Picks a custom 6-month period | The *Annualized return* KPI card shows — with no change arrow, while total return is still shown. |
+| `test_starting_point_labels_are_short` | Reads the *Starting point* options | Each model allocation is shown as a short label, e.g. "Balanced · 40/20/40" (Equity / Fixed Income / Alternatives %), short enough to fit a portfolio card; *Custom* is unchanged. |
 
 ### AI portfolio builder — `tests/test_advisor.py`
 A fake client stands in for the Anthropic SDK, so these tests check what is sent and how the reply is handled
@@ -94,6 +96,14 @@ without calling the API.
 | `test_unavailable_sections_are_skipped` | A 10-month period with monthly rebalancing | Rolling 12-month figures and drift are marked unavailable and left out; the other sections are still included. |
 | `test_rejects_unknown_section_and_empty_context` | An unknown section key; no complete portfolio | Both raise a clear error. |
 | `test_file_name` | With and without a client name | The file name has the date and a cleaned-up client name, e.g. `_Jane_O_Neil_`. |
+
+### Worked calculations — `tests/test_explain.py`
+| Test | How | What it covers |
+|---|---|---|
+| `test_worked_values_match_compute_metrics` (×3) | A real portfolio over the full period, 36 months and 6 months | Every worked result equals `compute_metrics` (to 1e-12), every row has a formula and numbers, rows follow the metrics table's order, and over the full period every metric in the table is explained. |
+| `test_benchmark_itself_and_fixed_rate` | The benchmark with a constant risk-free rate | Results still match; no benchmark-relative rows are shown for the benchmark itself. |
+| `test_short_period_explains_why_blank` | A 6-month period | Annualized return is blank and the row says why. |
+| `test_numbers_shown_for_a_hand_checkable_case` | A constant 1% for 12 months | The numbers shown are the expected ones (1.1268 − 1, 12 ÷ 12, no drawdown). |
 
 ### Risk profile questionnaire — `tests/test_risk_profile.py`
 | Test | How | What it covers |

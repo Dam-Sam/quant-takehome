@@ -2,6 +2,10 @@
 
 Each formula lists where it is computed in the code, as `file:line` (paths relative to the repo root).
 
+With **Show methodology** switched on in the sidebar, the Performance page also shows every metric's formula with
+the actual numbers for the selected portfolio and period plugged in (`portfolio/explain.py`). Those worked results
+are recalculated from the numbers shown and tested to match the metrics table exactly.
+
 ### Notation
 | Symbol | Meaning |
 |---|---|

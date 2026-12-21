@@ -1,4 +1,5 @@
-"""Performance tab: growth chart, month-by-month calculation, KPIs, metrics table, calendar-year returns."""
+"""Performance tab: growth chart, month-by-month calculation, KPIs, metrics table with worked calculations,
+calendar-year returns."""
 
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ from dashboard.context import Context
 from dashboard.scenarios import FUNDS_BY_CAT, U
 from dashboard.style import METRIC_ORDER, MONTH_METRICS, PCT_METRICS, fmt_metric, mon, money, pct, pts, show, style_fig
 from portfolio.engine import is_rebalance_month
+from portfolio.explain import worked_metrics
 from portfolio.metrics import calendar_year_returns, growth_index
 
 
@@ -86,6 +88,29 @@ def metrics_table(ctx: Context) -> pd.DataFrame:
     return table
 
 
+def worked_table_html(rows: list[dict]) -> str:
+    """Each metric's formula and the numbers plugged into it, as an HTML table in the metrics table's style."""
+    body = "".join(
+        f"<tr><td>{html.escape(r['metric'])}</td><td>{html.escape(r['formula'])}</td>"
+        f"<td>{html.escape(r['calculation'])}</td><td>{html.escape(fmt_metric(r['metric'], r['value']))}</td></tr>"
+        for r in rows
+    )
+    return ('<div class="metrics-wrap"><table class="metrics worked"><thead><tr><th>Metric</th><th>Formula</th>'
+            f"<th>With the numbers</th><th>Result</th></tr></thead><tbody>{body}</tbody></table></div>")
+
+
+def worked_calculations(ctx: Context) -> None:
+    """Formula and actual numbers for every metric of one portfolio (or the benchmark)."""
+    st.markdown("**How each metric is calculated**", help=g.WORKED_CALCULATIONS)
+    names = list(ctx.series)
+    pick = names[0] if len(names) == 1 else st.selectbox("Show the calculation for", names, key="worked_sel")
+    bm = None if pick == ctx.bm_name else ctx.bm
+    st.html(worked_table_html(worked_metrics(ctx.series[pick], ctx.rf, bm)))
+    st.caption(f"rₜ = {pick}'s return in month t, bₜ = {ctx.bm_name}'s, rfₜ = the risk-free rate ({ctx.rf_label}); "
+               "n = number of months; s = sample standard deviation; ∏ = product over the months. "
+               "Monthly figures are shown to more decimals than the table above, so results can be checked by hand.")
+
+
 def calendar_returns(ctx: Context) -> pd.DataFrame:
     """Return in each calendar year (rows) per series (columns); partial first/last years are labelled."""
     cal = pd.DataFrame({n: calendar_year_returns(r) for n, r in ctx.series.items()})
@@ -110,28 +135,30 @@ def render(ctx: Context) -> None:
     style_fig(fig, yfmt="$,.0f", height=420)
     show(fig)
 
-    st.markdown("**Month-by-month calculation for every fund**", help=g.CALCULATION_TABLE)
-    pick = (port_names[0] if len(port_names) == 1
-            else st.selectbox("Portfolio", port_names, key="calc_sel"))
-    st.dataframe(calculation_table(ctx, pick), width="stretch", height=420, hide_index=True,
-                 column_config={
-                     "Month": st.column_config.TextColumn(pinned=True),
-                     "Fund": st.column_config.TextColumn(pinned=True),
-                     **{c: st.column_config.NumberColumn(format="dollar", help=g.CALC_COLUMNS[c])
-                        for c in ("Portfolio value at start", "Holding at start", "Gain / loss",
-                                  "Holding at end", "Portfolio value at end")},
-                     **{c: st.column_config.NumberColumn(format="%.2f%%", help=g.CALC_COLUMNS[c])
-                        for c in ("Weight at start", "Fund return", "Weight at end")},
-                     "Rebalanced at month-end": st.column_config.TextColumn(
-                         help=g.CALC_COLUMNS["Rebalanced at month-end"]),
-                 })
-    st.caption(
-        f"**{pick}**, starting from {money(ctx.initial)}. For each fund and month: holding at start = portfolio value at "
-        "start × weight at start; gain / loss = holding at start × fund return; holding at end = holding at start + "
-        "gain / loss; weight at end = holding at end ÷ portfolio value at end. The *Total* row for each month adds up "
-        "the funds. Weight at end becomes next month's weight at start, unless the portfolio is rebalanced at that "
-        "month-end, in which case it goes back to target. Latest month first; search or sort with the table's toolbar."
-    )
+    if ctx.show_methodology:  # sidebar toggle; hidden in the default client view
+        st.markdown("**Month-by-month calculation for every fund**", help=g.CALCULATION_TABLE)
+        pick = (port_names[0] if len(port_names) == 1
+                else st.selectbox("Portfolio", port_names, key="calc_sel"))
+        st.dataframe(calculation_table(ctx, pick), width="stretch", height=420, hide_index=True,
+                     column_config={
+                         "Month": st.column_config.TextColumn(pinned=True),
+                         "Fund": st.column_config.TextColumn(pinned=True),
+                         **{c: st.column_config.NumberColumn(format="dollar", help=g.CALC_COLUMNS[c])
+                            for c in ("Portfolio value at start", "Holding at start", "Gain / loss",
+                                      "Holding at end", "Portfolio value at end")},
+                         **{c: st.column_config.NumberColumn(format="%.2f%%", help=g.CALC_COLUMNS[c])
+                            for c in ("Weight at start", "Fund return", "Weight at end")},
+                         "Rebalanced at month-end": st.column_config.TextColumn(
+                             help=g.CALC_COLUMNS["Rebalanced at month-end"]),
+                     })
+        st.caption(
+            f"**{pick}**, starting from {money(ctx.initial)}. For each fund and month: holding at start = portfolio "
+            "value at start × weight at start; gain / loss = holding at start × fund return; holding at end = "
+            "holding at start + gain / loss; weight at end = holding at end ÷ portfolio value at end. The *Total* row "
+            "for each month adds up the funds. Weight at end becomes next month's weight at start, unless the "
+            "portfolio is rebalanced at that month-end, in which case it goes back to target. Latest month first; "
+            "search or sort with the table's toolbar."
+        )
 
     # Each KPI card's accent border takes its portfolio's chart colour.
     st.html("<style>" + "".join(
@@ -163,6 +190,8 @@ def render(ctx: Context) -> None:
         st.caption(f"Δ columns show each scenario minus **{a}** (the first scenario).", help=g.DELTA_COLUMNS)
     st.caption(f"Sharpe and Sortino use {ctx.rf_label} as the risk-free rate. Relative metrics (beta, tracking "
                f"error, capture ratios…) are measured against {bm_name}. See the Methodology page for definitions.")
+    if ctx.show_methodology:  # sidebar toggle; hidden in the default client view
+        worked_calculations(ctx)
 
     st.markdown("**Calendar-year returns**", help=g.CALENDAR_YEARS)
     cal = calendar_returns(ctx)
