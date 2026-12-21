@@ -47,16 +47,8 @@ portfolio_summary = st.sidebar.container()
 with st.sidebar:
     st.header("Settings")
 
-    bm_options = [*U.benchmarks, "Custom blend"]
-    bm_choice = st.selectbox("Benchmark", bm_options, index=0)
-    if bm_choice == "Custom blend":
-        b1, b2 = U.benchmarks[:2]
-        w1 = st.slider(f"% {b1} (rest in {b2})", 0, 100, 60, step=5)
-        bm_name = f"Blend {w1}% {b1.replace('Benchmark_', '')} / {100 - w1}% {b2.replace('Benchmark_', '')}"
-        bm_full = (w1 / 100 * U.benchmark_returns[b1] + (1 - w1 / 100) * U.benchmark_returns[b2]).rename(bm_name)
-    else:
-        bm_name = bm_choice
-        bm_full = U.benchmark_returns[bm_choice].rename(bm_name)
+    bm_name = st.selectbox("Benchmark", U.benchmarks, index=0)
+    bm_full = U.benchmark_returns[bm_name].rename(bm_name)
 
     reb_label = st.selectbox("Rebalancing", list(REBALANCE_OPTIONS), index=0,
                              help="How often holdings are reset to their target weights. "
@@ -77,6 +69,9 @@ with st.sidebar:
         rf_label = "Benchmark_Index2"
 
     initial = st.number_input("Illustrative investment ($)", 1_000, 1_000_000_000, 1_000_000, step=100_000)
+    show_methodology = st.toggle("Show Methodology tab", key="show_methodology",
+                                 help="Adds a tab with the assumptions, formulas, tests and asset-type definitions. "
+                                      "Hidden by default to keep the client view uncluttered.")
 
     if U.warnings:
         with st.expander("⚠️ Data quality notes", expanded=True):
@@ -154,7 +149,8 @@ PAGES = [
     tab(risk, title="Risk", icon=":material/shield:", url_path="risk"),
     tab(allocation, title="Allocation & funds", icon=":material/donut_small:", url_path="allocation"),
     tab(profile, title="Risk profile", icon=":material/assignment_ind:", url_path="risk-profile"),
-    tab(methodology, title="Methodology", icon=":material/menu_book:", url_path="methodology"),
+    *([tab(methodology, title="Methodology", icon=":material/menu_book:", url_path="methodology")]
+      if show_methodology else []),
 ]
 current = st.navigation(PAGES, position="top")
 
@@ -186,7 +182,3 @@ else:
     if incomplete:
         st.caption(f"⚠️ Not shown because the weights don't add up to 100%: {', '.join(incomplete)}.")
     current.run()
-
-st.divider()
-st.caption("Prototype built for an interview exercise. Not an official Scotiabank product. Results are historical "
-           "and illustrative, not a forecast or investment advice.")

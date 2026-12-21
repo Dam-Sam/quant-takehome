@@ -36,8 +36,6 @@ from portfolio.metrics import drawdown_series, growth_index, rolling_return, rol
 
 FONT_DIR = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
 FONT = "DejaVu"  # Unicode font bundled with matplotlib: covers —, Δ, ·, → and ′ used in names and labels
-DISCLAIMER = ("Results are historical and illustrative, not a forecast or investment advice. "
-              "Prototype built for an interview exercise; not an official Scotiabank product.")
 RED = (236, 17, 26)
 INK = (51, 51, 51)
 MUTED = (110, 110, 110)
@@ -82,8 +80,7 @@ class _Report(FPDF):
         self.line(self.l_margin, self.get_y() - 1.5, self.w - self.r_margin, self.get_y() - 1.5)
         self.set_font(FONT, "", 6.5)
         self.set_text_color(*MUTED)
-        self.cell(self.content_w * 0.85, 4, DISCLAIMER)
-        self.cell(self.content_w * 0.15, 4, f"Page {self.page_no()} of {{nb}}", align="R")
+        self.cell(self.content_w, 4, f"Page {self.page_no()} of {{nb}}", align="R")
         self.set_text_color(*INK)
 
     # Text helpers --------------------------------------------------------------------

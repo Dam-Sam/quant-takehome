@@ -71,7 +71,6 @@
   spreads, minimum trade sizes or market impact. There are no contributions or withdrawals.
 - **Private funds are treated as liquid.** Funds 2–4 are rebalanced like public funds. In practice private
   investments have lock-ups, capital calls and redemption limits, so the chosen frequency may not be achievable.
-- A **custom benchmark blend** of Index1 / Index2 is rebalanced monthly.
 
 ### Calculations
 - **Monthly granularity.** Returns, trades and rebalances happen only at month-end. A fall that recovers within a
@@ -97,6 +96,11 @@ The provided files are complete, but the app handles missing data anyway:
 - Every one of these cases is reported under "Data quality notes" in the sidebar.
 
 ### Performance metrics
+- **No annualized returns for periods under a year.** With fewer than 12 months, annualized return, the Calmar
+  ratio, excess return vs benchmark, the information ratio and upside / downside capture are shown as —. Scaling a
+  few months' return up to a yearly figure would present an extrapolation as a result (the GIPS standards forbid it
+  for the same reason); total return covers these periods. Volatility, Sharpe and Sortino are still shown, scaled to
+  a year as usual, but rest on few data points.
 - **Sample statistics, equal weight on every month.** Volatility, Sharpe, beta, correlation and the covariance
   matrix use every month in the period with equal weight, as if risk did not change over time. Standard deviations
   use the sample formula (n − 1).

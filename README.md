@@ -20,16 +20,6 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-## Giving the panel access
-
-| Option | How |
-|---|---|
-| **Hosted (recommended)** | Push this repo to GitHub, then go to [share.streamlit.io](https://share.streamlit.io) → *Create app* → pick the repo, branch `main`, main file `app.py`. Anyone with the URL can use it on their own device. |
-| Same Wi-Fi / LAN | `streamlit run app.py --server.address 0.0.0.0` and share `http://<your-LAN-IP>:8501` (macOS: `ipconfig getifaddr en0`). |
-| Temporary public tunnel | Run locally, then e.g. `cloudflared tunnel --url http://localhost:8501` and share the generated URL. |
-
-Each viewer gets their own session, so panel members can change inputs independently without affecting each other.
-
 ## What the dashboard does
 
 **Portfolio builder (Portfolios tab).** One table holds every portfolio: one row per fund (grouped by Equity /
@@ -65,8 +55,8 @@ the first page. The PDF is built only when **Download PDF** is clicked. Charts a
 dashboard's colours, so no browser or Chrome is needed on the server. Code: `dashboard/report.py` (layout and
 sections) and `dashboard/export.py` (dialog).
 
-**Sidebar settings:** benchmark (Index1, Index2, or a custom blend), rebalancing frequency (monthly / quarterly /
-annual / buy & hold), risk-free rate, illustrative investment amount, and analysis period (1Y / 3Y / 5Y / Max / custom
+**Sidebar settings:** benchmark (Index1 or Index2), rebalancing frequency (monthly / quarterly /
+annual / buy & hold), risk-free rate, illustrative investment amount, a **Show Methodology tab** toggle (off by default), and analysis period (1Y / 3Y / 5Y / Max / custom
 month range).
 
 **Pages.** These are tabs in the top bar, and each one swaps the whole page. Each has its own URL, e.g. `/risk`. Portfolios and
@@ -79,7 +69,7 @@ settings are shared by every page.
 | 🛡️ Risk | Rolling 12/24/36-month return and volatility, **risk contribution vs capital by category**, fund correlation heatmap, smoothed-data caveat |
 | 🧩 Allocation & funds | Category weights per scenario, fund weights alongside each fund's stand-alone stats, weight drift between rebalances |
 | 🪪 Risk profile | Ten-question questionnaire (ability vs willingness to take risk) → one of five profiles, its suggested allocation, how it did vs the loss the client said they could accept, all five profiles compared, and **Add as portfolio** |
-| 📘 Methodology | Four tabs: **Assumptions**, **Calculations** (every formula), **Tests** (what each test covers) and **Asset types** (plain-language definitions with examples), rendered from [`docs/methodology/`](docs/methodology/) |
+| 📘 Methodology | Hidden until **Show Methodology tab** is switched on in the sidebar. Four tabs: **Assumptions**, **Calculations** (every formula), **Tests** (what each test covers) and **Asset types** (plain-language definitions with examples), rendered from [`docs/methodology/`](docs/methodology/) |
 
 Example meeting flow, mapped to the assignment:
 1. *"40% Equities, 40% Alternatives, 20% Fixed Income: how has it done?"* The first scenario defaults to exactly this; pick the period.
@@ -117,7 +107,7 @@ portfolio/metrics.py    Performance, drawdown and rolling metrics
 portfolio/risk_profile.py  Risk questionnaire: answers → profile → model allocation
 portfolio/advisor.py    AI portfolio builder: client profile → Claude → cleaned fund weights
 tests/                  pytest: calculation unit tests + Streamlit AppTest UI tests
-docs/methodology/       Assumptions, calculations, tests and asset types (shown as tabs on the Methodology page)
+docs/methodology/       Assumptions, calculations, tests and asset types (shown as tabs on the Methodology page, switched on in the sidebar)
 data/                   Provided CSVs
 ```
 
@@ -125,8 +115,7 @@ data/                   Provided CSVs
 The UI uses a Scotiabank-style theme (`.streamlit/config.toml`): Scotia red `#EC111A` accents on white, charcoal text,
 and light-grey panels. Scenarios are drawn in Scotia red, blue, yellow, violet and green, with the benchmark in dashed aqua.
 This sequence was checked for colour-blind separation. The Scotia Wealth Management wordmark `assets/long_logo_wealth.svg` shows while the sidebar is open. The compact mark
-`assets/logo.svg` shows when the sidebar is collapsed and is also the browser-tab icon. Either can be replaced (`.png` also works). A footer marks the app as an interview prototype,
-not an official Scotiabank product.
+`assets/logo.svg` shows when the sidebar is collapsed and is also the browser-tab icon. Either can be replaced (`.png` also works).
 
 ## Tech stack
 Python · Streamlit (UI and state) · pandas / NumPy (calculations) · Plotly (interactive charts) · pytest.

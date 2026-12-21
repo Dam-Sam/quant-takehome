@@ -145,8 +145,9 @@ def render(ctx: Context) -> None:
         h = g.METRIC_HELP
         c[0].metric("Total return", pct(m["Total Return"]), pts(m["Total Return"] - mb["Total Return"]),
                     help=h["Total Return"])
+        ann_delta = m["Annualized Return"] - mb["Annualized Return"]
         c[1].metric("Annualized return", pct(m["Annualized Return"]),
-                    pts(m["Annualized Return"] - mb["Annualized Return"]), help=h["Annualized Return"])
+                    None if pd.isna(ann_delta) else pts(ann_delta), help=h["Annualized Return"])
         c[2].metric("Volatility (ann.)", pct(m["Annualized Volatility"]),
                     pts(m["Annualized Volatility"] - mb["Annualized Volatility"]), delta_color="inverse",
                     help=h["Annualized Volatility"])

@@ -118,6 +118,7 @@ def test_preset_then_off_total():
     goto(at, "performance")  # the only portfolio is incomplete: no results, no crash
     assert len(at.metric) == 0
     assert any("No portfolio adds up to 100%" in i.value for i in at.info)
+    at.toggle(key="show_methodology").set_value(True).run()
     for page in ("drawdowns", "risk", "allocation", "methodology"):
         goto(at, page)
 
@@ -145,7 +146,7 @@ def test_name_survives_page_switch():
 
 def test_options_combinations():
     def setup(at):
-        by_label(at.selectbox, "Benchmark").set_value("Custom blend")
+        by_label(at.selectbox, "Benchmark").set_value("Benchmark_Index2")
         by_label(at.selectbox, "Rebalancing").set_value("No rebalancing (buy & hold)")
         by_label(at.radio, "Risk-free rate (for Sharpe/Sortino)").set_value("Fixed annual rate")
         by_label(at.radio, "Period").set_value("1Y")
@@ -243,3 +244,26 @@ def test_risk_profile_questionnaire_adds_portfolio():
 
     at.button(key="rp_reset").click().run()
     assert all(at.radio(key=f"w_rp_{q.key}").value is None for q in QUESTIONS)
+
+
+def test_methodology_tab_hidden_until_toggled():
+    at = run(page="methodology")  # hidden by default: the URL falls back to the default page
+    assert at.title[0].value == "Performance"
+    assert not at.toggle(key="show_methodology").value
+    at.toggle(key="show_methodology").set_value(True).run()
+    goto(at, "methodology")
+    assert at.title[0].value == "Methodology"
+    assert len(at.tabs) == 4
+
+
+def test_short_period_hides_annualized_return():
+    def setup(at):
+        by_label(at.radio, "Period").set_value("Custom")
+    at = run(setup)
+    from portfolio.data import load_universe
+    months = load_universe().fund_returns.index
+    at.select_slider[0].set_value((months[-6], months[-1])).run()
+    assert not at.exception, at.exception
+    ann = by_label(at.metric, "Annualized return")
+    assert ann.value == "—" and not ann.proto.delta  # no arrow without a number
+    assert by_label(at.metric, "Total return").value != "—"

@@ -8,6 +8,11 @@ import numpy as np
 import pandas as pd
 
 PERIODS_PER_YEAR = 12
+# Returns are not annualized over periods shorter than a year (as in the GIPS standards): scaling up a few months'
+# return would present an extrapolation as a result. Those metrics are NaN (shown as "—") below this many months.
+MIN_MONTHS_TO_ANNUALIZE = PERIODS_PER_YEAR
+ANNUALIZED_RETURN_METRICS = ("Annualized Return", "Calmar Ratio", "Excess Return vs Benchmark (ann.)",
+                             "Information Ratio", "Upside Capture", "Downside Capture")
 
 
 def growth_index(returns: pd.Series, start_value: float = 1.0) -> pd.Series:
@@ -156,6 +161,8 @@ def compute_metrics(
                     "Downside Capture": _capture(rp[down], rb[down]),
                 }
             )
+    if n < MIN_MONTHS_TO_ANNUALIZE:
+        m.update({k: np.nan for k in ANNUALIZED_RETURN_METRICS if k in m})
     return m
 
 

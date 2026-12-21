@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import html
 
+from portfolio.metrics import ANNUALIZED_RETURN_METRICS
+
 METRIC_HELP: dict[str, str] = {
     "Total Return": "How much the investment grew over the whole period. 25% means every $100 became $125.",
     "Annualized Return": "The average growth per year, with each year's gains building on the last. If the "
@@ -55,6 +57,9 @@ METRIC_HELP: dict[str, str] = {
                         "it lost about $0.60 for every $1 the benchmark lost. Lower is better.",
     "Months": "The number of months in the period analysed.",
 }
+for _k in ANNUALIZED_RETURN_METRICS:
+    METRIC_HELP[_k] += (" Shown as — for periods under 1 year: a few months' return isn't scaled up to a "
+                        "yearly figure.")
 
 # Performance tab
 DELTA_COLUMNS = ("Each Δ column shows that portfolio's figure minus the first portfolio's, so you can see at a "

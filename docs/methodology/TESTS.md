@@ -1,6 +1,6 @@
 ## Tests
 
-The project has **73 automated tests** (56 test functions, four of them run with several inputs) in six files.
+The project has **76 automated tests** (59 test functions, four of them run with several inputs) in six files.
 Run them with:
 
 ```bash
@@ -10,12 +10,12 @@ pytest
 
 | File | Tests | Level | What it checks |
 |---|---|---|---|
-| `tests/test_engine.py` | 13 | Unit, on small hand-built series plus the real data files | Data loading, weight resolution, the monthly simulation, metrics, drawdowns, missing data, risk contribution |
+| `tests/test_engine.py` | 14 | Unit, on small hand-built series plus the real data files | Data loading, weight resolution, the monthly simulation, metrics, drawdowns, missing data, risk contribution |
 | `tests/test_builder.py` | 9 | Unit, pure functions | The rules behind the portfolio builder table |
 | `tests/test_risk_profile.py` | 22 | Unit, pure functions | Risk questionnaire scoring and the model allocation it suggests |
 | `tests/test_advisor.py` | 10 | Unit, with a fake Claude client (no network calls) | The AI portfolio builder's prompt, weight clean-up and error handling |
 | `tests/test_report.py` | 5 | Unit, building real PDFs and reading their text back | The PDF report's required and optional sections and edge cases |
-| `tests/test_app.py` | 14 | End to end, using Streamlit's `AppTest` to run the real app headlessly, click buttons and switch pages | The app runs without errors and behaves correctly as the user edits portfolios and settings |
+| `tests/test_app.py` | 16 | End to end, using Streamlit's `AppTest` to run the real app headlessly, click buttons and switch pages | The app runs without errors and behaves correctly as the user edits portfolios and settings |
 
 ### Calculation engine — `tests/test_engine.py`
 Most of these tests use tiny inputs whose answers can be worked out by hand, so they check the formula itself, not
@@ -29,6 +29,7 @@ just that some number comes out.
 | `test_buy_and_hold_equals_weighted_wealth` | 30 / 70, no rebalancing | Drift is right: compounding the portfolio returns gives exactly 0.3 × fund A's growth + 0.7 × fund B's growth. |
 | `test_quarterly_resets_after_march` | Feb–Apr, fund A gains 50% in February | Weights drift in March (A goes from 50% to 60%) and are reset to target after the March quarter-end. |
 | `test_metrics_known_values` | A constant 1% every month for 12 months | Total return and CAGR are 1.01¹² − 1, volatility is 0 and max drawdown is 0. |
+| `test_no_annualized_returns_under_a_year` | 6 months vs a benchmark, then the same 6 months twice | Under 12 months, annualized return, Calmar, excess return, information ratio and capture ratios are blank (—) while total return, volatility and Sharpe are still given; at 12 months annualized return comes back. |
 | `test_drawdown_and_recovery` | +10%, −20%, 0%, +25%, +5% | One drawdown of −20%, with the correct peak, trough and recovery months (1.1 × 0.8 × 1.25 = 1.1), 1 month to trough and 2 to recover. |
 | `test_unrecovered_drawdown_from_first_month` | −10% then +5% | A loss in the very first month counts as a drawdown from the starting value (peak = the month-end before the period) and is flagged as not recovered. |
 | `test_benchmark_relative_metrics_against_itself` | 36 random months compared with themselves | Beta = 1, tracking error = 0, upside and downside capture = 100%. |
@@ -59,13 +60,15 @@ Every test also fails if the app raises an exception on any run.
 | `test_preset_then_off_total` | Picks the Growth preset, then clears a cell | The preset sets 60% Equity; an off-100% total shows a warning and enables *Even split*; with no complete portfolio every page shows a message instead of crashing. |
 | `test_even_split_keeps_category_totals` | Tilts Equity toward Fund1, then clicks *Even split* | Equity goes back to an even split and, since that matches the Balanced preset again, the preset label returns. |
 | `test_name_survives_page_switch` | Renames a portfolio and switches pages | The name sticks across pages and appears in the sidebar summary. |
-| `test_options_combinations` | Custom benchmark blend + buy & hold + fixed risk-free rate + 1-year period, with two portfolios | The less common settings work together and produce results for both portfolios. |
+| `test_options_combinations` | Benchmark_Index2 as the benchmark + buy & hold + fixed risk-free rate + 1-year period, with two portfolios | The less common settings work together and produce results for both portfolios. |
 | `test_default_names` | Adds, deletes and re-adds portfolios | New portfolios are named Portfolio 1, 2, 3…, reusing the lowest free number. |
 | `test_ai_builder_disabled_without_key` | Opens Portfolios with no API key set | The *Draft portfolio* button is disabled when no `ANTHROPIC_API_KEY` is configured. |
 | `test_ai_proposal_can_be_added_as_portfolio` | Puts a proposal in session state and clicks *Add to portfolios* | The proposal becomes a new portfolio with its name and exact weights, and can only be added once. |
 | `test_export_dialog_lists_optional_sections` | Opens the *Export PDF report* dialog | Every optional section is offered; drift is greyed out and unticked under monthly rebalancing; calendar-year returns are available and ticked. |
 | `test_export_disabled_without_complete_portfolio` | Takes the only portfolio off 100% | The export button is disabled when there is nothing to report on. |
 | `test_risk_profile_questionnaire_adds_portfolio` | Answers all ten questions on the Risk profile page, switches pages, adds the result, clears | No result until every question is answered; middle answers give Balanced; answers survive a page switch; *Add as portfolio* adds a 100% portfolio that matches the Balanced preset, and only once; *Clear answers* resets every question. |
+| `test_methodology_tab_hidden_until_toggled` | Opens `/methodology`, then switches on the sidebar toggle | The Methodology tab is hidden by default (its URL falls back to Performance) and appears, with its four sub-tabs, once *Show Methodology tab* is on. |
+| `test_short_period_hides_annualized_return` | Picks a custom 6-month period | The *Annualized return* KPI card shows — with no change arrow, while total return is still shown. |
 
 ### AI portfolio builder — `tests/test_advisor.py`
 A fake client stands in for the Anthropic SDK, so these tests check what is sent and how the reply is handled

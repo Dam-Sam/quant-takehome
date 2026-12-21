@@ -54,6 +54,20 @@ def test_metrics_known_values():
     assert m["Max Drawdown"] == 0
 
 
+def test_no_annualized_returns_under_a_year():
+    idx = pd.date_range("2021-01-31", periods=6, freq="ME")
+    r, b = pd.Series([0.01, -0.02, 0.03, 0.01, 0.02, -0.01], idx), pd.Series([0.02, -0.01, 0.01, 0.0, 0.01, 0.0], idx)
+    m = compute_metrics(r, risk_free=0.0, benchmark=b)
+    assert m["Total Return"] == pytest.approx((1 + r).prod() - 1)  # still reported
+    for k in ("Annualized Return", "Calmar Ratio", "Excess Return vs Benchmark (ann.)", "Information Ratio",
+              "Upside Capture", "Downside Capture"):
+        assert np.isnan(m[k]), k
+    assert m["Annualized Volatility"] > 0 and not np.isnan(m["Sharpe Ratio"])
+    # From 12 months on, the annualized figures come back.
+    m12 = compute_metrics(pd.concat([r, r.set_axis(idx + pd.DateOffset(months=6))]), risk_free=0.0)
+    assert m12["Annualized Return"] == pytest.approx((1 + r).prod() ** 2 - 1)
+
+
 def test_drawdown_and_recovery():
     r = pd.Series([0.10, -0.20, 0.0, 0.25, 0.05], index=pd.date_range("2021-01-31", periods=5, freq="ME"))
     eps = drawdown_episodes(r)
