@@ -1,0 +1,25 @@
+# Scotiabank-inspired theme: Scotia red on white, charcoal text, light-grey panels.
+[theme]
+base = "light"
+primaryColor = "#EC111A"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F6F6F6"
+textColor = "#333333"
+linkColor = "#EC111A"
+redColor = "#EC111A"
+borderColor = "#E2E2E2"
+baseRadius = "small"
+font = "'Helvetica Neue', Helvetica, Arial, sans-serif"
+headingFontWeights = [700, 700, 600, 600, 600, 600]
+
+[theme.sidebar]
+backgroundColor = "#F6F6F6"
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
